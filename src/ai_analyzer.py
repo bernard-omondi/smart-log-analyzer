@@ -1,4 +1,5 @@
 import os
+import time
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
@@ -34,14 +35,22 @@ def generate_log_insights(top_ips: list, error_rates: list) -> str:
     Keep the tone professional, technical, and direct.
     """
 
-    try:
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",  # <--- MUST use 3.8 as requested by Google
-            contents=prompt
-        )
-        return response.text
-    except Exception as e:
-        return f"❌ AI Analysis failed: {str(e)}"
+    # Retry logic with exponential backoff
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=prompt
+            )
+            return response.text
+        except Exception as e:
+            if attempt == 2:
+                # If the 3rd attempt fails, return the error message
+                return f"❌ AI Analysis failed after retries: {str(e)}"
+            
+            # If it's not the last attempt, wait and try again
+            print(f"⚠️ Attempt {attempt + 1} failed. Retrying in 5 seconds...")
+            time.sleep(5)
 
 if __name__ == "__main__":
     print("Testing Gemini API connection...\n")
@@ -55,8 +64,9 @@ if __name__ == "__main__":
         {"endpoint": "/index.html", "error_rate": "0%"}
     ]
     
-    print("Sending request to Gemini (this may take up to 60 seconds)...")
+    print("Sending request to Gemini (this may take up to 60 seconds per attempt)...\n")
     result = generate_log_insights(mock_ips, mock_errors)
+    
     print("\n--- AI RESPONSE ---")
     print(result)
     print("-------------------")
