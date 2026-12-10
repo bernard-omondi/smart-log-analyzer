@@ -298,10 +298,10 @@ def get_top_ips(limit=5) -> list:
             if USE_POSTGRES:
                 cur.execute(
                     """
-                    SELECT ip, COUNT(*) as request_count 
-                    FROM logs 
-                    GROUP BY ip 
-                    ORDER BY request_count DESC 
+                    SELECT ip, COUNT(*) as request_count
+                    FROM logs
+                    GROUP BY ip
+                    ORDER BY request_count DESC
                     LIMIT %s;
                 """,
                     (limit,),
@@ -309,10 +309,10 @@ def get_top_ips(limit=5) -> list:
             else:
                 cur.execute(
                     """
-                    SELECT ip, COUNT(*) as request_count 
-                    FROM logs 
-                    GROUP BY ip 
-                    ORDER BY request_count DESC 
+                    SELECT ip, COUNT(*) as request_count
+                    FROM logs
+                    GROUP BY ip
+                    ORDER BY request_count DESC
                     LIMIT ?;
                 """,
                     (limit,),
@@ -332,8 +332,8 @@ def get_error_rates() -> list:
         with conn.cursor() as cur:
             # This query groups by URL and calculates the percentage of 4xx/5xx errors
             query = """
-                SELECT 
-                    url, 
+                SELECT
+                    url,
                     COUNT(*) as total_requests,
                     SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) as error_count,
                     ROUND((SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END)::numeric / COUNT(*)) * 100, 2) as error_rate

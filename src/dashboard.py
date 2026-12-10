@@ -97,7 +97,9 @@ st.subheader("🤖 AI-Powered Log Analysis")
 if st.button("Generate AI Summary"):
     with st.spinner("Analyzing logs with Gemini AI..."):
         try:
-            response = requests.get(f"{API_URL}/analyze", timeout=90) # Give it 90s for AI processing
+            response = requests.get(
+                f"{API_URL}/analyze", timeout=90
+            )  # Give it 90s for AI processing
             if response.status_code == 200:
                 ai_text = response.json().get("analysis")
                 st.info(ai_text)

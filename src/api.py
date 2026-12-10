@@ -76,7 +76,6 @@ async def ingest(request: IngestRequest):
 
     logs = list(ingest_logs(request.filepath, verbose=False))
 
-
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT COUNT(*) FROM logs")
