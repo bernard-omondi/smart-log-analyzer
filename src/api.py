@@ -5,6 +5,7 @@ FastAPI web interface for smart-log-analyzer.
 import os
 import tempfile
 
+from src.ai_analyzer import generate_log_insights
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
@@ -132,3 +133,26 @@ async def hourly_volume():
 async def error_rates():
     results = query_error_rate()
     return {"results": results}
+
+
+@app.get("/analyze", tags=["AI Insights"])
+def analyze_logs():
+    """
+    Fetches the latest metrics from the database and uses Gemini AI 
+    to generate a summary of security threats and performance issues.
+    """
+    try:
+        # 1. Fetch the raw data from your database
+        top_ips = get_top_ips()         # Call your existing DB function
+        error_rates = get_error_rates() # Call your existing DB function
+        
+        # 2. Send the data to Gemini
+        ai_summary = generate_log_insights(top_ips, error_rates)
+        
+        # 3. Return the AI's response
+        return {
+            "status": "success",
+            "analysis": ai_summary
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI Analysis failed: {str(e)}")

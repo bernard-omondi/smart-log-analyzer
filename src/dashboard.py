@@ -91,6 +91,21 @@ def fetch_from_api(path, timeout=90):
     return None
 
 
+st.markdown("---")
+st.subheader("🤖 AI-Powered Log Analysis")
+
+if st.button("Generate AI Summary"):
+    with st.spinner("Analyzing logs with Gemini AI..."):
+        try:
+            response = requests.get(f"{API_URL}/analyze", timeout=90) # Give it 90s for AI processing
+            if response.status_code == 200:
+                ai_text = response.json().get("analysis")
+                st.info(ai_text)
+            else:
+                st.error(f"Failed to analyze: {response.text}")
+        except Exception as e:
+            st.error(f"Error connecting to API: {e}")
+
 # --- Fetch Data ---
 top_ips_data = fetch_from_api("/top-ips?limit=5")
 hourly_data_raw = fetch_from_api("/hourly-volume")
