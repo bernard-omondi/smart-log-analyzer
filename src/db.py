@@ -288,3 +288,63 @@ def test_database():
 
 if __name__ == "__main__":
     test_database()
+
+
+def get_top_ips(limit=5) -> list:
+    """Fetch the top IPs by request count."""
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            if USE_POSTGRES:
+                cur.execute(
+                    """
+                    SELECT ip, COUNT(*) as request_count 
+                    FROM logs 
+                    GROUP BY ip 
+                    ORDER BY request_count DESC 
+                    LIMIT %s;
+                """,
+                    (limit,),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT ip, COUNT(*) as request_count 
+                    FROM logs 
+                    GROUP BY ip 
+                    ORDER BY request_count DESC 
+                    LIMIT ?;
+                """,
+                    (limit,),
+                )
+
+            # Return as a list of dictionaries for easy JSON serialization
+            rows = cur.fetchall()
+            return [{"ip": row[0], "request_count": row[1]} for row in rows]
+    finally:
+        conn.close()
+
+
+def get_error_rates() -> list:
+    """Fetch the error rate per endpoint."""
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            # This query groups by URL and calculates the percentage of 4xx/5xx errors
+            query = """
+                SELECT 
+                    url, 
+                    COUNT(*) as total_requests,
+                    SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) as error_count,
+                    ROUND((SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END)::numeric / COUNT(*)) * 100, 2) as error_rate
+                FROM logs
+                GROUP BY url
+                HAVING SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) > 0
+                ORDER BY error_rate DESC
+                LIMIT 5;
+            """
+            cur.execute(query)
+            rows = cur.fetchall()
+            return [{"endpoint": row[0], "error_rate": f"{row[3]}%"} for row in rows]
+    finally:
+        conn.close()
