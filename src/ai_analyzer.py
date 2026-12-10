@@ -30,7 +30,7 @@ def generate_log_insights(top_ips: list, error_rates: list) -> str:
     Please provide a concise, 2-paragraph executive summary:
     1. Identify any potential security threats (e.g., DDoS attempts, scraping, brute force).
     2. Suggest actionable performance optimizations based on the error rates.
-
+    
     Keep the tone professional, technical, and direct.
     """
 
@@ -40,15 +40,17 @@ def generate_log_insights(top_ips: list, error_rates: list) -> str:
             response = client.models.generate_content(
                 model="gemini-3.8-flash", contents=prompt
             )
-            return response.text
+            # Mypy fix: Handle the case where response.text might be None
+            return response.text if response.text else "No analysis generated."
         except Exception as e:
             if attempt == 2:
-                # If the 3rd attempt fails, return the error message
                 return f"❌ AI Analysis failed after retries: {str(e)}"
 
-            # If it's not the last attempt, wait and try again
             print(f"⚠️ Attempt {attempt + 1} failed. Retrying in 5 seconds...")
             time.sleep(5)
+
+    # Mypy fix: Ensure a string is always returned if the loop somehow finishes
+    return "❌ AI Analysis failed: Max retries reached."
 
 
 if __name__ == "__main__":
