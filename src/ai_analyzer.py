@@ -30,7 +30,7 @@ def generate_log_insights(top_ips: list, error_rates: list) -> str:
     Please provide a concise, 2-paragraph executive summary:
     1. Identify any potential security threats (e.g., DDoS attempts, scraping, brute force).
     2. Suggest actionable performance optimizations based on the error rates.
-    
+
     Keep the tone professional, technical, and direct.
     """
 
